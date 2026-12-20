@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">PrismCalc</string>
+    <string name="mode_simple">Simple</string>
+    <string name="mode_scientific">Scientific</string>
+    <string name="history_title">History</string>
+    <string name="memory_slots_title">Memory Vault</string>
+    <string name="settings_title">Appearance &amp; Behavior</string>
+    <string name="cd_history">Open calculation history</string>
+    <string name="cd_settings">Open settings and themes</string>
+    <string name="cd_undo">Undo last edit</string>
+    <string name="cd_redo">Redo edit</string>
+    <string name="cd_backspace">Delete character</string>
+    <string name="cd_copy_result">Copy result</string>
+    <string name="cd_memory_vault">Open named memory vault</string>
+</resources>
