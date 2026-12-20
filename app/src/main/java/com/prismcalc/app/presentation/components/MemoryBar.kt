@@ -89,16 +89,26 @@ fun MemoryBar(
         )
 
         // Vault chip for named memory slots
-        val vaultShape = RoundedCornerShape(12.dp)
+        val vaultShape = RoundedCornerShape(13.dp)
         val hasSlots = namedSlotCount > 0
         Row(
             modifier = Modifier
                 .height(34.dp)
                 .clip(vaultShape)
-                .background(if (hasSlots) colors.activeChipBg else colors.keyScientificBg)
+                .background(
+                    if (hasSlots) {
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            listOf(colors.activeChipBg, colors.keyOperatorBg)
+                        )
+                    } else {
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            listOf(colors.keyScientificBg, colors.keyScientificBg)
+                        )
+                    }
+                )
                 .border(
-                    0.75.dp,
-                    if (hasSlots) colors.accentGlow.copy(alpha = 0.45f) else colors.displayBorder,
+                    0.85.dp,
+                    if (hasSlots) colors.accentGlow.copy(alpha = 0.55f) else colors.displayBorder,
                     vaultShape
                 )
                 .clickable(onClick = onOpenVault)

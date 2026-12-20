@@ -1,16 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#111520"
-        android:pathData="M0,0h108v108h-108z" />
-    <path
-        android:fillColor="#252E4A"
-        android:pathData="M54,18 L86,76 L22,76 Z" />
-    <path
-        android:fillColor="#5B6BFF"
-        android:pathData="M54,18 L86,76 L54,76 Z" />
+
+    <!-- Deep obsidian-midnight base -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="108"
+                android:endY="108"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item android:color="#FF0E1324" android:offset="0" />
+                <item android:color="#FF090C15" android:offset="0.55" />
+                <item android:color="#FF121027" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft ambient periwinkle-violet aura behind prism -->
+    <path android:pathData="M54,54m-48,0a48,48 0,1 1,96 0a48,48 0,1 1,-96 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="54"
+                android:centerY="50"
+                android:gradientRadius="46"
+                android:type="radial">
+                <item android:color="#66687BFF" android:offset="0" />
+                <item android:color="#2E8F5CFF" android:offset="0.48" />
+                <item android:color="#00090C15" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle cyan caustic flare entering from bottom-left -->
+    <path android:pathData="M18,92 L54,54 L8,74 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="54"
+                android:endY="54"
+                android:startX="12"
+                android:startY="86"
+                android:type="linear">
+                <item android:color="#403BDFFF" android:offset="0" />
+                <item android:color="#003BDFFF" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle refracted spectral beam exiting right -->
+    <path android:pathData="M58,46 L108,30 L108,42 L61,53 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="108"
+                android:endY="36"
+                android:startX="58"
+                android:startY="49"
+                android:type="linear">
+                <item android:color="#554AE3FF" android:offset="0" />
+                <item android:color="#004AE3FF" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M61,53 L108,42 L108,58 L64,61 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="108"
+                android:endY="50"
+                android:startX="61"
+                android:startY="56"
+                android:type="linear">
+                <item android:color="#509464FF" android:offset="0" />
+                <item android:color="#009464FF" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M64,61 L108,58 L108,74 L67,69 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="108"
+                android:endY="66"
+                android:startX="64"
+                android:startY="64"
+                android:type="linear">
+                <item android:color="#40FF7AC6" android:offset="0" />
+                <item android:color="#00FF7AC6" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   build:
-    name: Test & Build Debug APK
+    name: Test & Build Debug + Release APK
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -69,14 +69,43 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Run unit tests and build debug APK
+      - name: Prepare release signing keystore (if secrets are configured)
+        shell: bash
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$RELEASE_KEYSTORE_PASSWORD" ] && [ -n "$RELEASE_KEY_ALIAS" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
+            KEYSTORE_PATH="$RUNNER_TEMP/prismcalc-release.jks"
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$KEYSTORE_PATH"
+            echo "RELEASE_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+            echo "RELEASE_SIGNING_ACTIVE=true" >> "$GITHUB_ENV"
+            echo "### Release Signing: Enabled (signed APK)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "RELEASE_SIGNING_ACTIVE=false" >> "$GITHUB_ENV"
+            echo "### Release Signing: Unsigned" >> "$GITHUB_STEP_SUMMARY"
+            echo "Add GitHub Secrets RELEASE_KEYSTORE_BASE64, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, and RELEASE_KEY_PASSWORD to produce an installable signed release APK." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Run unit tests, build debug APK, and assemble release APK
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           if [ -f ./gradlew ]; then
             chmod +x gradlew
-            ./gradlew --no-daemon testDebugUnitTest assembleDebug --stacktrace
+            ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleRelease --stacktrace
           else
-            gradle --no-daemon testDebugUnitTest assembleDebug --stacktrace
+            gradle --no-daemon testDebugUnitTest assembleDebug assembleRelease --stacktrace
           fi
+
+      - name: Clean up temporary release keystore
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/prismcalc-release.jks"
 
       - name: Upload PrismCalc debug APK
         uses: actions/upload-artifact@v4
@@ -85,6 +114,23 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
           if-no-files-found: error
+
+      - name: Upload PrismCalc release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrismCalc-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload R8 release mapping file
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrismCalc-release-mapping
+          path: app/build/outputs/mapping/release/mapping.txt
+          retention-days: 30
+          if-no-files-found: ignore
 
       - name: Upload unit test report
         if: always()

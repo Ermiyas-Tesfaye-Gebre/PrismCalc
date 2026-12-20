@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,7 +26,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -72,7 +73,7 @@ fun CalculatorKeyButton(
     val isPressed by interactionSource.collectIsPressedAsState()
 
     val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.92f else 1f,
+        targetValue = if (isPressed) 0.90f else 1f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessHigh
@@ -80,8 +81,14 @@ fun CalculatorKeyButton(
         label = "keyScale"
     )
 
-    val baseRadius: Dp = if (compact) 16.dp else 22.dp
-    val pressedRadius: Dp = if (compact) 11.dp else 14.dp
+    val sheenAlpha by animateFloatAsState(
+        targetValue = if (isPressed) 0.22f else 0.0f,
+        animationSpec = tween(durationMillis = 120),
+        label = "keySheen"
+    )
+
+    val baseRadius: Dp = if (compact) 17.dp else 24.dp
+    val pressedRadius: Dp = if (compact) 11.dp else 15.dp
     val cornerRadius by animateDpAsState(
         targetValue = if (isPressed) pressedRadius else baseRadius,
         animationSpec = spring(stiffness = Spring.StiffnessHigh),
@@ -112,19 +119,54 @@ fun CalculatorKeyButton(
     val animatedBg by animateColorAsState(targetBg, tween(180), label = "keyBg")
     val animatedContent by animateColorAsState(targetContent, tween(180), label = "keyContent")
 
-    val borderStroke = when (style) {
-        KeyStyle.NUMBER -> BorderStroke(0.75.dp, colors.keyNumberBorder)
-        KeyStyle.SCIENTIFIC_ACTIVE -> BorderStroke(1.dp, colors.accentGlow.copy(alpha = 0.55f))
-        KeyStyle.SCIENTIFIC -> BorderStroke(0.5.dp, colors.displayBorder.copy(alpha = 0.6f))
-        else -> null
+    // Subtle specular glass rim simulating overhead studio light
+    val borderBrush = when (style) {
+        KeyStyle.EQUALS -> Brush.linearGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.48f),
+                Color.White.copy(alpha = 0.08f)
+            )
+        )
+        KeyStyle.SCIENTIFIC_ACTIVE -> Brush.linearGradient(
+            colors = listOf(
+                colors.accentGlow.copy(alpha = 0.8f),
+                colors.equalsGradientEnd.copy(alpha = 0.45f)
+            )
+        )
+        KeyStyle.OPERATOR -> Brush.linearGradient(
+            colors = listOf(
+                colors.accentGlow.copy(alpha = if (colors.isDark) 0.40f else 0.25f),
+                colors.displayBorder.copy(alpha = 0.15f)
+            )
+        )
+        KeyStyle.NUMBER -> Brush.linearGradient(
+            colors = listOf(
+                if (colors.isDark) Color.White.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.9f),
+                colors.keyNumberBorder.copy(alpha = if (colors.isDark) 0.55f else 0.85f)
+            )
+        )
+        KeyStyle.CLEAR -> Brush.linearGradient(
+            colors = listOf(
+                colors.keyClearContent.copy(alpha = 0.34f),
+                Color.Transparent
+            )
+        )
+        else -> Brush.linearGradient(
+            colors = listOf(
+                if (colors.isDark) Color.White.copy(alpha = 0.09f) else Color.White.copy(alpha = 0.7f),
+                colors.displayBorder.copy(alpha = 0.4f)
+            )
+        )
     }
+
+    val borderWidth = if (style == KeyStyle.SCIENTIFIC_ACTIVE || style == KeyStyle.EQUALS) 1.dp else 0.85.dp
 
     val resolvedFontSize = fontSize ?: when {
         compact && label.length >= 4 -> 13.sp
         compact && label.length >= 2 -> 15.sp
         compact -> 18.sp
-        style == KeyStyle.NUMBER -> 26.sp
-        style == KeyStyle.OPERATOR || style == KeyStyle.EQUALS -> 28.sp
+        style == KeyStyle.NUMBER -> 27.sp
+        style == KeyStyle.OPERATOR || style == KeyStyle.EQUALS -> 29.sp
         label.length >= 2 -> 19.sp
         else -> 22.sp
     }
@@ -136,26 +178,45 @@ fun CalculatorKeyButton(
         else -> FontWeight.Medium
     }
 
-    val bgModifier = if (style == KeyStyle.EQUALS) {
-        Modifier.background(
-            brush = Brush.linearGradient(
-                colors = listOf(colors.equalsGradientStart, colors.equalsGradientEnd)
+    // Multi-stop vertical lighting gradient gives every key tactile faceted depth
+    val bgBrush = when (style) {
+        KeyStyle.EQUALS -> Brush.linearGradient(
+            colors = listOf(
+                colors.equalsGradientStart,
+                colors.equalsGradientEnd,
+                colors.accentGlow
             ),
-            shape = shape
+            start = Offset.Zero,
+            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
         )
-    } else {
-        Modifier.background(color = animatedBg, shape = shape)
+        KeyStyle.NUMBER -> Brush.verticalGradient(
+            colors = listOf(
+                if (colors.isDark) Color.White.copy(alpha = 0.045f) else Color.White,
+                Color.Transparent
+            )
+        )
+        else -> Brush.verticalGradient(
+            colors = listOf(
+                if (colors.isDark) Color.White.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.42f),
+                Color.Transparent
+            )
+        )
     }
 
-    val elevationModifier = if (style == KeyStyle.EQUALS) {
-        Modifier.shadow(
-            elevation = if (isPressed) 2.dp else 8.dp,
+    val elevationModifier = when {
+        style == KeyStyle.EQUALS -> Modifier.shadow(
+            elevation = if (isPressed) 3.dp else 12.dp,
             shape = shape,
-            ambientColor = colors.accentGlow.copy(alpha = 0.35f),
-            spotColor = colors.accentGlow.copy(alpha = 0.45f)
+            ambientColor = colors.accentGlow.copy(alpha = 0.48f),
+            spotColor = colors.equalsGradientEnd.copy(alpha = 0.56f)
         )
-    } else {
-        Modifier
+        style == KeyStyle.NUMBER && !colors.isDark -> Modifier.shadow(
+            elevation = if (isPressed) 0.dp else 2.dp,
+            shape = shape,
+            ambientColor = Color.Black.copy(alpha = 0.08f),
+            spotColor = Color.Black.copy(alpha = 0.08f)
+        )
+        else -> Modifier
     }
 
     Box(
@@ -166,16 +227,30 @@ fun CalculatorKeyButton(
             }
             .then(elevationModifier)
             .clip(shape)
-            .then(bgModifier)
-            .then(
-                if (borderStroke != null) Modifier.border(borderStroke, shape) else Modifier
-            )
+            .background(color = if (style == KeyStyle.EQUALS) colors.equalsGradientStart else animatedBg, shape = shape)
+            .background(brush = bgBrush, shape = shape)
+            .border(width = borderWidth, brush = borderBrush, shape = shape)
+            .drawWithContent {
+                drawContent()
+                if (sheenAlpha > 0f) {
+                    drawRect(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                (if (style == KeyStyle.EQUALS) Color.White else colors.accentGlow).copy(alpha = sheenAlpha),
+                                Color.Transparent
+                            ),
+                            center = Offset(size.width / 2f, size.height * 0.35f),
+                            radius = size.maxDimension * 0.72f
+                        )
+                    )
+                }
+            }
             .semantics { contentDescription = contentDescriptionText }
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = ripple(
                     bounded = true,
-                    color = if (style == KeyStyle.EQUALS) Color.White.copy(alpha = 0.25f) else colors.accentGlow
+                    color = if (style == KeyStyle.EQUALS) Color.White.copy(alpha = 0.32f) else colors.accentGlow
                 ),
                 role = Role.Button,
                 onClick = onClick,

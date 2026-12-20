@@ -9,7 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -28,6 +27,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,11 +48,20 @@ fun ModeSwitcherPill(
 
     BoxWithConstraints(
         modifier = modifier
-            .height(38.dp)
+            .height(40.dp)
             .clip(containerShape)
-            .background(colors.displayCardSurface)
-            .border(0.75.dp, colors.displayBorder, containerShape)
-            .padding(3.dp)
+            .background(colors.displayCardSurface.copy(alpha = 0.92f))
+            .border(
+                width = 0.85.dp,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        if (colors.isDark) Color.White.copy(alpha = 0.16f) else Color.White,
+                        colors.displayBorder
+                    )
+                ),
+                shape = containerShape
+            )
+            .padding(3.5.dp)
     ) {
         val segmentWidth = maxWidth / 2
         val indicatorOffset by animateDpAsState(
@@ -67,15 +78,33 @@ fun ModeSwitcherPill(
                 .offset(x = indicatorOffset)
                 .width(segmentWidth)
                 .fillMaxHeight()
+                .shadow(
+                    elevation = 4.dp,
+                    shape = containerShape,
+                    ambientColor = colors.accentGlow.copy(alpha = 0.35f),
+                    spotColor = colors.accentGlow.copy(alpha = 0.35f)
+                )
                 .clip(containerShape)
-                .background(colors.activeChipBg)
+                .background(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            colors.equalsGradientStart,
+                            colors.equalsGradientEnd
+                        )
+                    )
+                )
+                .border(
+                    width = 0.6.dp,
+                    color = Color.White.copy(alpha = 0.28f),
+                    shape = containerShape
+                )
         )
 
         Row(modifier = Modifier.fillMaxSize()) {
             CalculatorMode.entries.forEach { mode ->
                 val isSelected = mode == currentMode
                 val textColor by animateColorAsState(
-                    targetValue = if (isSelected) colors.activeChipContent else colors.subtleText,
+                    targetValue = if (isSelected) colors.equalsContent else colors.subtleText,
                     animationSpec = tween(180),
                     label = "modeTextColor"
                 )
@@ -94,7 +123,8 @@ fun ModeSwitcherPill(
                         text = mode.displayName,
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontSize = 12.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            letterSpacing = 0.2.sp
                         ),
                         color = textColor,
                         maxLines = 1
@@ -116,8 +146,24 @@ fun AngleUnitChip(
         modifier = modifier
             .height(34.dp)
             .clip(CircleShape)
-            .background(colors.keyOperatorBg.copy(alpha = 0.72f))
-            .border(0.75.dp, colors.accentGlow.copy(alpha = 0.35f), CircleShape)
+            .background(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(
+                        colors.keyOperatorBg,
+                        colors.activeChipBg
+                    )
+                )
+            )
+            .border(
+                width = 0.85.dp,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        colors.accentGlow.copy(alpha = 0.58f),
+                        colors.equalsGradientEnd.copy(alpha = 0.28f)
+                    )
+                ),
+                shape = CircleShape
+            )
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center
@@ -126,7 +172,7 @@ fun AngleUnitChip(
             text = angleUnit.shortLabel,
             style = MaterialTheme.typography.labelLarge.copy(
                 fontSize = 11.sp,
-                letterSpacing = 0.8.sp,
+                letterSpacing = 0.9.sp,
                 fontWeight = FontWeight.Bold
             ),
             color = colors.keyOperatorContent

@@ -48,9 +48,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -87,7 +90,7 @@ fun CalculatorDisplay(
     modifier: Modifier = Modifier
 ) {
     val colors = PrismTheme.colors
-    val cardShape = RoundedCornerShape(28.dp)
+    val cardShape = RoundedCornerShape(30.dp)
 
     val mapping = remember(rawExpression, useGrouping) {
         buildExpressionDisplayMapping(rawExpression, useGrouping)
@@ -138,8 +141,53 @@ fun CalculatorDisplay(
         modifier = modifier
             .fillMaxWidth()
             .clip(cardShape)
-            .background(colors.displayCardSurface)
-            .border(1.dp, colors.displayBorder, cardShape)
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        colors.displayCardSurface.copy(alpha = if (colors.isDark) 0.94f else 0.98f),
+                        colors.canvasBackground.copy(alpha = if (colors.isDark) 0.96f else 0.90f)
+                    )
+                )
+            )
+            .drawBehind {
+                // Subtle prismatic refraction glow tucked in the upper-right glass corner
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            colors.accentGlow.copy(alpha = if (colors.isDark) 0.16f else 0.10f),
+                            colors.equalsGradientEnd.copy(alpha = if (colors.isDark) 0.06f else 0.03f),
+                            Color.Transparent
+                        ),
+                        center = Offset(size.width * 0.85f, size.height * 0.12f),
+                        radius = size.maxDimension * 0.72f
+                    ),
+                    radius = size.maxDimension * 0.72f,
+                    center = Offset(size.width * 0.85f, size.height * 0.12f)
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFF42DCFF).copy(alpha = if (colors.isDark) 0.07f else 0.04f),
+                            Color.Transparent
+                        ),
+                        center = Offset(size.width * 0.12f, size.height * 0.88f),
+                        radius = size.maxDimension * 0.55f
+                    ),
+                    radius = size.maxDimension * 0.55f,
+                    center = Offset(size.width * 0.12f, size.height * 0.88f)
+                )
+            }
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        if (colors.isDark) Color.White.copy(alpha = 0.18f) else Color.White,
+                        colors.displayBorder,
+                        colors.accentGlow.copy(alpha = if (colors.isDark) 0.30f else 0.18f)
+                    )
+                ),
+                shape = cardShape
+            )
             .pointerInput(Unit) {
                 var accumulatedDrag = 0f
                 detectVerticalDragGestures(

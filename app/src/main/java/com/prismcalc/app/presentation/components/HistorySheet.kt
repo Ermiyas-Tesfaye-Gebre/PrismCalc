@@ -192,6 +192,8 @@ fun HistorySheet(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        PrismBrandMark(size = 44.dp, animated = true)
+                        Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = if (pinnedOnly) "No pinned calculations yet" else "No calculations saved yet",
                             style = MaterialTheme.typography.titleMedium,

@@ -47,6 +47,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -61,6 +65,7 @@ import com.prismcalc.app.presentation.components.HistorySheet
 import com.prismcalc.app.presentation.components.MemoryBar
 import com.prismcalc.app.presentation.components.MemorySlotsSheet
 import com.prismcalc.app.presentation.components.ModeSwitcherPill
+import com.prismcalc.app.presentation.components.PrismBrandMark
 import com.prismcalc.app.presentation.components.ScientificKeypad
 import com.prismcalc.app.presentation.components.SettingsSheet
 import com.prismcalc.app.presentation.components.SimpleKeypad
@@ -229,6 +234,33 @@ fun CalculatorScreen(
         modifier = modifier
             .fillMaxSize()
             .background(colors.canvasBackground)
+            .drawBehind {
+                // Ambient prismatic aurora mesh behind calculator keys
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            colors.accentGlow.copy(alpha = if (colors.isDark) 0.15f else 0.08f),
+                            Color.Transparent
+                        ),
+                        center = Offset(size.width * 0.92f, size.height * 0.06f),
+                        radius = size.maxDimension * 0.56f
+                    ),
+                    radius = size.maxDimension * 0.56f,
+                    center = Offset(size.width * 0.92f, size.height * 0.06f)
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            colors.equalsGradientEnd.copy(alpha = if (colors.isDark) 0.12f else 0.06f),
+                            Color.Transparent
+                        ),
+                        center = Offset(size.width * 0.08f, size.height * 0.92f),
+                        radius = size.maxDimension * 0.52f
+                    ),
+                    radius = size.maxDimension * 0.52f,
+                    center = Offset(size.width * 0.08f, size.height * 0.92f)
+                )
+            }
             .windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
         if (isLandscape) {
@@ -488,11 +520,12 @@ private fun TopControlBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.weight(1f)
         ) {
+            PrismBrandMark(size = 28.dp, animated = true)
             if (showModeSwitcher) {
                 ModeSwitcherPill(
                     currentMode = mode,
                     onModeSelected = onSelectMode,
-                    modifier = Modifier.width(172.dp)
+                    modifier = Modifier.width(164.dp)
                 )
             }
 

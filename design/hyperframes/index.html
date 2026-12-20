@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrismCalc — HyperFrames Logo &amp; UI Showcase</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #090C14;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #composition {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #090C14 0%, #0E1220 55%, #0A0D16 100%);
+    }
+
+    .clip {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Ambient aurora background */
+    .aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.42;
+      pointer-events: none;
+    }
+    .orb-indigo {
+      width: 760px; height: 760px;
+      top: -180px; right: -120px;
+      background: radial-gradient(circle, #6B7CFF 0%, rgba(107,124,255,0) 70%);
+    }
+    .orb-violet {
+      width: 680px; height: 680px;
+      bottom: -180px; left: -120px;
+      background: radial-gradient(circle, #8B5CFF 0%, rgba(139,92,255,0) 70%);
+    }
+    .orb-cyan {
+      width: 520px; height: 520px;
+      top: 280px; left: 680px;
+      background: radial-gradient(circle, #38D9FF 0%, rgba(56,217,255,0) 70%);
+      opacity: 0.16;
+    }
+
+    .grid-lines {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 72px 72px;
+    }
+
+    /* Scene 1: Logo Sting */
+    #logo-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 34px;
+    }
+
+    .prism-svg {
+      width: 310px;
+      height: 310px;
+      overflow: visible;
+      filter: drop-shadow(0 24px 60px rgba(107,124,255,0.38));
+    }
+
+    .brand-title {
+      display: flex;
+      gap: 2px;
+      font-size: 92px;
+      font-weight: 700;
+      letter-spacing: -3px;
+      color: #F4F6FF;
+    }
+    .brand-title .accent {
+      background: linear-gradient(95deg, #8BA0FF 0%, #9E75FF 50%, #48E2FF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-tagline {
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: #93A0BF;
+      opacity: 0;
+    }
+
+    /* Scene 2: UI Showcase */
+    #showcase-layout {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 80px 150px;
+    }
+
+    .copy-column {
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      width: fit-content;
+      border-radius: 999px;
+      background: rgba(107,124,255,0.14);
+      border: 1px solid rgba(155,170,255,0.35);
+      color: #B9C4FF;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .hero-headline {
+      font-size: 74px;
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -2.2px;
+      color: #F5F7FF;
+    }
+
+    .hero-headline .grad {
+      background: linear-gradient(90deg, #8CA0FF, #B482FF, #4EE3FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .feature-pill {
+      padding: 14px 22px;
+      border-radius: 18px;
+      background: rgba(24,29,44,0.85);
+      border: 1px solid rgba(255,255,255,0.11);
+      color: #DDE3F6;
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+    .swatch-strip {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .swatch-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+
+    /* Android Phone Mockup */
+    .phone-frame {
+      width: 416px;
+      height: 860px;
+      border-radius: 54px;
+      padding: 14px;
+      background: linear-gradient(155deg, #2B3348 0%, #111520 55%, #1E2538 100%);
+      box-shadow:
+        0 40px 100px rgba(0,0,0,0.65),
+        0 0 0 1px rgba(255,255,255,0.14),
+        0 0 90px rgba(107,124,255,0.22);
+    }
+
+    .phone-screen {
+      --bg: #0C0F14;
+      --display: #141821;
+      --key: #1A1F2B;
+      --key-text: #F3F5FA;
+      --op-bg: #283152;
+      --op-text: #9BAAFF;
+      --sci-bg: #161B26;
+      --eq-1: #5C6EFF;
+      --eq-2: #8358FF;
+      --border: #232938;
+      --subtle: #8490A8;
+
+      width: 100%;
+      height: 100%;
+      border-radius: 42px;
+      background: var(--bg);
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 20px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phone-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 44px;
+    }
+
+    .mini-pill {
+      position: relative;
+      width: 170px;
+      height: 36px;
+      border-radius: 999px;
+      background: var(--display);
+      border: 1px solid var(--border);
+      display: flex;
+      padding: 3px;
+    }
+
+    .mini-pill-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 81px;
+      height: 28px;
+      border-radius: 999px;
+      background: linear-gradient(120deg, var(--eq-1), var(--eq-2));
+    }
+
+    .mini-pill span {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .deg-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--op-bg);
+      color: var(--op-text);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+    }
+
+    .display-glass {
+      height: 214px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, var(--display), var(--bg));
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .display-chips {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tiny-badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--op-bg);
+      color: var(--op-text);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .expr-text {
+      text-align: right;
+      font-size: 40px;
+      font-weight: 300;
+      color: var(--key-text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1px;
+      min-height: 50px;
+    }
+
+    .preview-text {
+      text-align: left;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--op-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mem-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+    .mem-chip {
+      height: 30px;
+      border-radius: 10px;
+      background: var(--sci-bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--subtle);
+    }
+
+    .keypad {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
+    .key {
+      border-radius: 20px;
+      background: var(--key);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--key-text);
+      font-variant-numeric: tabular-nums;
+    }
+    .key.util { background: var(--sci-bg); color: var(--subtle); font-size: 17px; }
+    .key.op { background: var(--op-bg); color: var(--op-text); font-weight: 600; font-size: 24px; }
+    .key.clr { background: #3A2029; color: #FF8A9E; font-size: 17px; font-weight: 600; }
+    .key.eq {
+      background: linear-gradient(135deg, var(--eq-1), var(--eq-2));
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 26px;
+      border: 1px solid rgba(255,255,255,0.34);
+      box-shadow: 0 10px 26px rgba(107,124,255,0.42);
+    }
+
+    .sci-ribbon {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      overflow: hidden;
+      height: 0;
+      opacity: 0;
+    }
+    .sci-key {
+      height: 36px;
+      border-radius: 12px;
+      background: var(--sci-bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--op-text);
+    }
+  </style>
+</head>
+<body>
+  <div id="composition"
+       data-composition-id="main"
+       data-width="1920"
+       data-height="1080"
+       data-fps="30"
+       data-duration="300">
+
+    <!-- Track 0: Ambient Aurora Canvas -->
+    <div class="clip" data-track-index="0" data-start="0" data-duration="300">
+      <div class="grid-lines"></div>
+      <div class="aurora-orb orb-indigo" id="orb-1"></div>
+      <div class="aurora-orb orb-violet" id="orb-2"></div>
+      <div class="aurora-orb orb-cyan" id="orb-3"></div>
+    </div>
+
+    <!-- Track 1: Logo Sting & Brand Lockup (0 - 3.67s) -->
+    <div class="clip" id="scene-logo" data-track-index="1" data-start="0" data-duration="112">
+      <div id="logo-stage">
+        <svg class="prism-svg" viewBox="0 0 240 240" fill="none">
+          <defs>
+            <linearGradient id="facetRight" x1="120" y1="24" x2="210" y2="206" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#7B8BFF" />
+              <stop offset="55%" stop-color="#8A5BFF" />
+              <stop offset="100%" stop-color="#39DCFF" />
+            </linearGradient>
+            <linearGradient id="facetLeft" x1="40" y1="180" x2="120" y2="24" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1E284D" />
+              <stop offset="100%" stop-color="#3A3170" />
+            </linearGradient>
+            <linearGradient id="beamCyan" x1="140" y1="115" x2="255" y2="72" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#48E4FF" stop-opacity="0.7" />
+              <stop offset="100%" stop-color="#48E4FF" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="beamViolet" x1="145" y1="130" x2="260" y2="132" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#9B6BFF" stop-opacity="0.65" />
+              <stop offset="100%" stop-color="#9B6BFF" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="beamPink" x1="150" y1="148" x2="258" y2="188" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FF7AC6" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#FF7AC6" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          <!-- Refracted spectral ribbons -->
+          <polygon id="beam-1" points="145,105 268,66 268,94 152,124" fill="url(#beamCyan)" opacity="0" />
+          <polygon id="beam-2" points="152,124 268,112 268,144 158,146" fill="url(#beamViolet)" opacity="0" />
+          <polygon id="beam-3" points="158,146 268,162 268,196 164,168" fill="url(#beamPink)" opacity="0" />
+
+          <!-- Faceted crystal prism -->
+          <g id="prism-body" style="transform-origin: 120px 128px;">
+            <path d="M120 28 L120 198 L34 198 A10 10 0 0 1 25.5 183 Z" fill="url(#facetLeft)" opacity="0.95" />
+            <path d="M120 28 L214.5 183 A10 10 0 0 1 206 198 L120 198 Z" fill="url(#facetRight)" opacity="0.95" />
+            <path id="prism-outline"
+                  d="M120 28 L214.5 183 A10 10 0 0 1 206 198 L34 198 A10 10 0 0 1 25.5 183 Z"
+                  stroke="rgba(255,255,255,0.75)" stroke-width="2.5" stroke-linejoin="round" fill="none" />
+            <line x1="120" y1="30" x2="120" y2="195" stroke="rgba(255,255,255,0.34)" stroke-width="2" />
+            <rect id="eq-bar-top" x="86" y="114" width="68" height="16" rx="8" fill="#FFFFFF" />
+            <rect id="eq-bar-bot" x="86" y="142" width="68" height="16" rx="8" fill="#CCF3FF" />
+            <path id="spark" d="M120 44 L124 54 L134 58 L124 62 L120 72 L116 62 L106 58 L116 54 Z" fill="#FFFFFF" opacity="0" />
+          </g>
+        </svg>
+
+        <div class="brand-title">
+          <span class="word">Prism</span><span class="word accent">Calc</span>
+        </div>
+        <div class="brand-tagline">Simple &nbsp;&middot;&nbsp; Scientific &nbsp;&middot;&nbsp; Memorable</div>
+      </div>
+    </div>
+
+    <!-- Track 2: Interactive UI Showcase (3.17s - 10s) -->
+    <div class="clip" id="scene-showcase" data-track-index="2" data-start="95" data-duration="205" style="opacity: 0;">
+      <div id="showcase-layout">
+        <div class="copy-column">
+          <div class="eyebrow">&#9670; Redesigned for Android &middot; Material 3</div>
+          <h1 class="hero-headline">Precision math,<br/><span class="grad">sculpted in glass.</span></h1>
+          <div class="feature-pills">
+            <div class="feature-pill">Simple &harr; Scientific Switch</div>
+            <div class="feature-pill">Exact BigDecimal Engine</div>
+            <div class="feature-pill">Pinned History &amp; Notes</div>
+            <div class="feature-pill">Named Memory Vault</div>
+            <div class="feature-pill">Cursor Editing &amp; Undo</div>
+          </div>
+          <div class="swatch-strip">
+            <div class="swatch-dot" style="background: linear-gradient(135deg,#5C6EFF,#8358FF);"></div>
+            <div class="swatch-dot" style="background: linear-gradient(135deg,#F59E0B,#D97706);"></div>
+            <div class="swatch-dot" style="background: linear-gradient(135deg,#10B981,#059669);"></div>
+            <div class="swatch-dot" style="background: linear-gradient(135deg,#1D4ED8,#1E3A8A);"></div>
+            <span style="color:#93A0BF; font-size:18px; font-weight:500;">+ Material You Dynamic</span>
+          </div>
+        </div>
+
+        <div class="phone-frame" id="phone">
+          <div class="phone-screen" id="phone-screen">
+            <div class="phone-top">
+              <div class="mini-pill">
+                <div class="mini-pill-thumb" id="mode-thumb"></div>
+                <span>Simple</span>
+                <span>Scientific</span>
+              </div>
+              <div class="deg-chip">DEG</div>
+            </div>
+
+            <div class="display-glass">
+              <div class="display-chips">
+                <span class="tiny-badge">M 42</span>
+                <span class="tiny-badge">Ans 3.14</span>
+              </div>
+              <div class="expr-text" id="expr-display">125&times;8</div>
+              <div class="preview-text" id="preview-display">1,000</div>
+            </div>
+
+            <div class="mem-row">
+              <div class="mem-chip">MC</div>
+              <div class="mem-chip">MR</div>
+              <div class="mem-chip">M+</div>
+              <div class="mem-chip">M&minus;</div>
+              <div class="mem-chip">MS</div>
+              <div class="mem-chip">&#9733;</div>
+            </div>
+
+            <div class="sci-ribbon" id="sci-ribbon">
+              <div class="sci-key">sin</div>
+              <div class="sci-key">cos</div>
+              <div class="sci-key">tan</div>
+              <div class="sci-key">ln</div>
+              <div class="sci-key">&radic;</div>
+            </div>
+
+            <div class="keypad">
+              <div class="key clr">AC</div>
+              <div class="key util">( )</div>
+              <div class="key util">%</div>
+              <div class="key op">&divide;</div>
+
+              <div class="key">7</div>
+              <div class="key">8</div>
+              <div class="key">9</div>
+              <div class="key op">&times;</div>
+
+              <div class="key">4</div>
+              <div class="key">5</div>
+              <div class="key">6</div>
+              <div class="key op">&minus;</div>
+
+              <div class="key">1</div>
+              <div class="key">2</div>
+              <div class="key">3</div>
+              <div class="key op">+</div>
+
+              <div class="key">+/&minus;</div>
+              <div class="key">0</div>
+              <div class="key">.</div>
+              <div class="key eq" id="eq-key">=</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    // Ambient orb drift across 10s
+    tl.to("#orb-1", { x: -80, y: 55, duration: 10, ease: "sine.inOut" }, 0)
+      .to("#orb-2", { x: 90, y: -60, duration: 10, ease: "sine.inOut" }, 0)
+      .to("#orb-3", { x: 70, y: -40, opacity: 0.24, duration: 10, ease: "sine.inOut" }, 0);
+
+    // Act 1: Prism Logo Sting (0 - 3.2s)
+    tl.from("#prism-body", { scale: 0.45, opacity: 0, rotate: -14, duration: 0.85, ease: "back.out(1.7)" }, 0.1)
+      .from("#eq-bar-top", { scaleX: 0, transformOrigin: "left center", duration: 0.45, ease: "expo.out" }, 0.55)
+      .from("#eq-bar-bot", { scaleX: 0, transformOrigin: "right center", duration: 0.45, ease: "expo.out" }, 0.68)
+      .to(["#beam-1", "#beam-2", "#beam-3"], { opacity: 1, stagger: 0.08, duration: 0.55, ease: "power2.out" }, 0.72)
+      .to("#spark", { opacity: 1, scale: 1.2, transformOrigin: "center center", duration: 0.35, ease: "back.out(2)" }, 0.92)
+      .from(".word", { opacity: 0, y: 38, stagger: 0.12, duration: 0.65, ease: "back.out(1.6)" }, 0.82)
+      .to(".brand-tagline", { opacity: 1, y: -8, duration: 0.55, ease: "power2.out" }, 1.35)
+      .to("#scene-logo", { opacity: 0, scale: 0.94, duration: 0.55, ease: "power2.inOut" }, 2.95);
+
+    // Act 2: Phone Showcase Entrance (3.15s - 10s)
+    tl.to("#scene-showcase", { opacity: 1, duration: 0.45, ease: "power2.out" }, 3.15)
+      .from(".eyebrow", { opacity: 0, y: 20, duration: 0.45, ease: "power2.out" }, 3.25)
+      .from(".hero-headline", { opacity: 0, y: 30, duration: 0.6, ease: "expo.out" }, 3.35)
+      .from(".feature-pill", { opacity: 0, y: 18, scale: 0.94, stagger: 0.08, duration: 0.42, ease: "back.out(1.5)" }, 3.55)
+      .from(".swatch-strip", { opacity: 0, y: 14, duration: 0.45, ease: "power2.out" }, 3.95)
+      .from("#phone", { opacity: 0, y: 65, scale: 0.92, duration: 0.78, ease: "expo.out" }, 3.2);
+
+    // Interactive mode switch Simple -> Scientific + expression update
+    tl.to("#mode-thumb", { x: 83, duration: 0.45, ease: "back.out(1.4)" }, 4.6)
+      .to("#sci-ribbon", { height: 38, opacity: 1, duration: 0.45, ease: "power2.out" }, 4.65)
+      .set("#expr-display", { textContent: "sin(30)+2π" }, 4.95)
+      .set("#preview-display", { textContent: "6.7831853" }, 5.2)
+      .to("#eq-key", { scale: 0.88, duration: 0.14, ease: "power2.in" }, 5.7)
+      .to("#eq-key", { scale: 1.0, duration: 0.25, ease: "back.out(2)" }, 5.84);
+
+    // Live theme morphs: Obsidian -> Solar -> Emerald -> Editorial Light
+    tl.to("#phone-screen", {
+      "--bg": "#110F0C", "--display": "#1A1611", "--key": "#211C16",
+      "--op-bg": "#3E2D13", "--op-text": "#FBBF24", "--eq-1": "#F59E0B", "--eq-2": "#D97706",
+      duration: 0.55, ease: "power2.inOut"
+    }, 6.4)
+      .to("#phone-screen", {
+        "--bg": "#0A110F", "--display": "#111B18", "--key": "#16221E",
+        "--op-bg": "#123D30", "--op-text": "#34D399", "--eq-1": "#10B981", "--eq-2": "#059669",
+        duration: 0.55, ease: "power2.inOut"
+      }, 7.6)
+      .to("#phone-screen", {
+        "--bg": "#F6F3EE", "--display": "#FFFDFA", "--key": "#FFFFFF", "--key-text": "#171E2E",
+        "--sci-bg": "#EEE8DE", "--border": "#E4DDD2", "--subtle": "#6E6B64",
+        "--op-bg": "#DBE6FF", "--op-text": "#1D4ED8", "--eq-1": "#1D4ED8", "--eq-2": "#1E3A8A",
+        duration: 0.55, ease: "power2.inOut"
+      }, 8.8);
+
+    window.__timelines["main"] = tl;
+  </script>
+</body>
+</html>

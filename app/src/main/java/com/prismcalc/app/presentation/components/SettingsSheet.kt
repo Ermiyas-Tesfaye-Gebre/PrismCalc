@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -36,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -77,21 +77,10 @@ fun SettingsSheet(
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Palette,
-                    contentDescription = null,
-                    tint = colors.keyOperatorContent
-                )
-                Text(
-                    text = "Appearance & Behavior",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = colors.keyNumberContent
-                )
-            }
+            PrismBrandLockup(
+                subtitle = "Version 1.0 · Simple & Scientific",
+                markSize = 42.dp
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
             SectionHeader("Theme Palette")
@@ -281,35 +270,55 @@ private fun ThemeSwatchCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(42.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(previewSurface)
-                .border(0.6.dp, Color.Gray.copy(alpha = 0.25f), RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center
+                .height(48.dp)
+                .clip(RoundedCornerShape(13.dp))
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(previewSurface, previewSurface.copy(alpha = 0.88f))
+                    )
+                )
+                .border(0.75.dp, previewAccent.copy(alpha = 0.35f), RoundedCornerShape(13.dp))
+                .padding(horizontal = 8.dp, vertical = 6.dp)
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                verticalAlignment = Alignment.CenterVertically
+            // Mini display + glowing '=' key mockup
+            Column(
+                modifier = Modifier.align(Alignment.CenterStart),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(14.dp)
+                        .width(34.dp)
+                        .height(5.dp)
                         .clip(CircleShape)
-                        .background(previewAccent)
+                        .background(if (isDark) Color.White.copy(alpha = 0.55f) else Color.Black.copy(alpha = 0.45f))
                 )
-                Box(
-                    modifier = Modifier
-                        .size(14.dp)
-                        .clip(CircleShape)
-                        .background(previewAccent.copy(alpha = 0.35f))
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(if (isDark) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.08f))
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(previewAccent.copy(alpha = 0.35f))
+                    )
+                    Box(
+                        modifier = Modifier
+                            .width(20.dp)
+                            .height(12.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(previewAccent)
+                    )
+                }
             }
             if (isSelected) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(4.dp)
-                        .size(16.dp)
+                        .size(15.dp)
                         .clip(CircleShape)
                         .background(previewAccent),
                     contentAlignment = Alignment.Center
@@ -318,7 +327,7 @@ private fun ThemeSwatchCard(
                         imageVector = Icons.Rounded.Check,
                         contentDescription = "Selected",
                         tint = Color.White,
-                        modifier = Modifier.size(11.dp)
+                        modifier = Modifier.size(10.dp)
                     )
                 }
             }
