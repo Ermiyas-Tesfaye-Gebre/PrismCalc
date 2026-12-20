@@ -9,7 +9,7 @@ import androidx.room.RoomDatabase
         MemorySlotEntity::class
     ],
     version = 1,
-    exportSchema = true
+    exportSchema = false
 )
 abstract class PrismCalcDatabase : RoomDatabase() {
     abstract fun historyDao(): HistoryDao
